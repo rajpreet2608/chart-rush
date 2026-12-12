@@ -1,0 +1,17 @@
+{
+  "name": "chart-rush-auth",
+  "version": "1.0.0",
+  "description": "Sign-in with email two-factor codes for Chart Rush",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.5.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "express-rate-limit": "^7.4.1",
+    "helmet": "^8.0.0",
+    "nodemailer": "^6.9.16"
+  }
+}

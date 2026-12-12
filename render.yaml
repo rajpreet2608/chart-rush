@@ -1,0 +1,26 @@
+# Render Blueprint: creates the web service automatically.
+services:
+  - type: web
+    name: chart-rush
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: CODE_SECRET
+        generateValue: true
+      - key: SMTP_HOST
+        value: smtp.resend.com
+      - key: SMTP_PORT
+        value: "465"
+      - key: SMTP_USER
+        value: resend
+      - key: MAIL_FROM
+        value: Chart Rush <onboarding@resend.dev>
+      - key: SMTP_PASS
+        sync: false   # Render asks you to paste your Resend API key here

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Chart Rush</title>
+<style>
+:root{--bg:#fff4d6;--board:#12343b;--card:#fff;--ink:#12343b;--soft:#5c7479;--line:#d9e6e4;--coral:#ff5a4e;--mint:#14a870;--sky:#2f80ed;--sun:#ffc43d;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1d21;--board:#163e46;--card:#1b2f34;--ink:#eaf6f4;--soft:#9bb8bc;--line:#2d4a50;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.5 "Trebuchet MS",system-ui,sans-serif}
+.shell{width:100%;max-width:860px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);background:var(--board);border-radius:26px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.18)}
+@media(max-width:720px){.shell{grid-template-columns:minmax(0,1fr)}.side{display:none}}
+.side{padding:34px 28px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.side h1{margin:0;font:700 clamp(34px,5vw,48px)/1 "Arial Rounded MT Bold","Trebuchet MS",sans-serif}
+.side h1 span{color:var(--coral)}
+.side p{margin:10px 0 0;opacity:.8}
+.bars{display:flex;align-items:flex-end;gap:10px;height:130px}
+.bars i{flex:1;border-radius:8px 8px 0 0}
+.main{background:var(--card);padding:clamp(22px,4vw,38px)}
+h2{margin:0 0 4px;font:700 26px/1.15 "Arial Rounded MT Bold","Trebuchet MS",sans-serif}
+.sub{margin:0 0 18px;color:var(--soft)}
+label{display:block;font-weight:700;margin:12px 0 4px}
+input.f{width:100%;font:inherit;color:inherit;background:transparent;border:3px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px}
+input.f:focus{outline:none;border-color:var(--sky)}
+.go{width:100%;margin-top:18px;font-weight:700;font-size:18px;font-family:inherit;color:#fff;background:var(--coral);border:0;border-radius:14px;padding:12px;min-height:48px;box-shadow:0 5px 0 #c4372d;cursor:pointer}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #c4372d}
+.go:disabled{opacity:.6;cursor:wait}
+.link{background:none;border:0;color:var(--sky);font:inherit;font-weight:700;cursor:pointer;padding:6px 0;min-height:36px}
+.link:disabled{color:var(--soft);cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.err,.ok{display:none;border-radius:12px;padding:9px 12px;margin-top:12px;font-weight:700}
+.err{background:rgba(255,90,78,.16)}.ok{background:rgba(20,168,112,.18)}
+.err.on,.ok.on{display:block}
+.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;margin-top:10px}
+.codes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:8px 0}
+.codes input{width:100%;text-align:center;font:700 26px "Courier New",monospace;color:inherit;background:transparent;border:3px solid var(--line);border-radius:12px;padding:10px 0;min-height:56px}
+.codes input:focus{outline:none;border-color:var(--coral)}
+.hide{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <aside class="side" aria-hidden="true">
+    <div><h1>Chart <span>Rush</span></h1><p>Read the graph. Beat the clock.</p></div>
+    <div class="bars"><i style="height:45%;background:#2f80ed"></i><i style="height:80%;background:#ff5a4e"></i><i style="height:30%;background:#14a870"></i><i style="height:100%;background:#ffc43d"></i><i style="height:60%;background:#8b5cf6"></i></div>
+  </aside>
+  <section class="main">
+
+    <form id="pLogin" autocomplete="on">
+      <h2>Sign in</h2><p class="sub">We’ll email you a code to finish.</p>
+      <label for="lEmail">Email</label><input class="f" id="lEmail" type="email" autocomplete="username" required>
+      <label for="lPw">Password</label><input class="f" id="lPw" type="password" autocomplete="current-password" required>
+      <div class="ok" id="lOk" role="status"></div><div class="err" id="lErr" role="alert"></div>
+      <button class="go" type="submit">Email me a code</button>
+      <div class="row"><span class="muted">New here?</span><button class="link" type="button" data-go="pReg">Create an account</button></div>
+    </form>
+
+    <form id="pReg" class="hide" autocomplete="on">
+      <h2>Create your account</h2><p class="sub">Use an email you can open now. You’ll need it every time you sign in.</p>
+      <label for="rName">Name</label><input class="f" id="rName" maxlength="40" autocomplete="nickname" required>
+      <label for="rEmail">Email</label><input class="f" id="rEmail" type="email" autocomplete="username" required>
+      <label for="rPw">Password</label><input class="f" id="rPw" type="password" minlength="10" maxlength="72" autocomplete="new-password" required>
+      <p class="sub" style="margin:4px 0 0;font-size:14px">10 characters or more.</p>
+      <div class="err" id="rErr" role="alert"></div>
+      <button class="go" type="submit">Create account</button>
+      <div class="row"><span>Have an account?</span><button class="link" type="button" data-go="pLogin">Sign in</button></div>
+    </form>
+
+    <form id="pCode" class="hide">
+      <h2>Check your email</h2><p class="sub" id="cSub"></p>
+      <div class="codes" id="codes" role="group" aria-label="Six digit code">
+        <input inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1">
+        <input inputmode="numeric" maxlength="1" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" aria-label="Digit 3">
+        <input inputmode="numeric" maxlength="1" aria-label="Digit 4"><input inputmode="numeric" maxlength="1" aria-label="Digit 5">
+        <input inputmode="numeric" maxlength="1" aria-label="Digit 6">
+      </div>
+      <div class="ok" id="cOk" role="status"></div><div class="err" id="cErr" role="alert"></div>
+      <button class="go" type="submit">Verify and play</button>
+      <div class="row"><button class="link" type="button" id="resend">Send a new code</button><button class="link" type="button" data-go="pLogin">Use a different account</button></div>
+    </form>
+
+  </section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const panels=['pLogin','pReg','pCode'];
+let challengeId=null,cool=null;
+
+fetch('/api/me').then(r=>{if(r.ok)location.replace('/game')}).catch(()=>{});
+
+function show(id){panels.forEach(p=>$(p).classList.toggle('hide',p!==id));document.querySelectorAll('.err,.ok').forEach(e=>e.classList.remove('on'));
+  const f=$(id).querySelector('input');f&&f.focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
+function msg(id,text){const e=$(id);e.textContent=text;e.classList.add('on')}
+function clear(...ids){ids.forEach(i=>$(i).classList.remove('on'))}
+async function api(url,body){
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  let d={};try{d=await r.json()}catch{}
+  if(!r.ok)throw Object.assign(new Error(d.error||'Something went wrong. Try again.'),{restart:d.restart});
+  return d}
+function busy(form,on){form.querySelector('.go').disabled=on}
+
+$('pLogin').addEventListener('submit',async e=>{
+  e.preventDefault();clear('lErr','lOk');busy(e.target,true);
+  try{const d=await api('/api/login',{email:$('lEmail').value,password:$('lPw').value});
+    challengeId=d.challengeId;$('cSub').textContent=`We sent a 6-digit code to ${d.emailHint}. It expires in 10 minutes.`;
+    $('lPw').value='';resetCode();show('pCode');startCool(30)}
+  catch(er){msg('lErr',er.message)}finally{busy(e.target,false)}});
+
+$('pReg').addEventListener('submit',async e=>{
+  e.preventDefault();clear('rErr');busy(e.target,true);
+  try{await api('/api/register',{name:$('rName').value,email:$('rEmail').value,password:$('rPw').value});
+    $('lEmail').value=$('rEmail').value;$('rPw').value='';show('pLogin');msg('lOk','Account created. Sign in to get your code.')}
+  catch(er){msg('rErr',er.message)}finally{busy(e.target,false)}});
+
+const boxes=[...$('codes').children];
+function resetCode(){boxes.forEach(b=>b.value='')}
+function codeVal(){return boxes.map(b=>b.value).join('')}
+boxes.forEach((b,i)=>{
+  b.addEventListener('input',()=>{b.value=b.value.replace(/\D/g,'').slice(-1);if(b.value&&boxes[i+1])boxes[i+1].focus();if(codeVal().length===6)$('pCode').requestSubmit()});
+  b.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!b.value&&boxes[i-1]){boxes[i-1].focus();boxes[i-1].value=''}
+    if(e.key==='ArrowLeft'&&boxes[i-1])boxes[i-1].focus();if(e.key==='ArrowRight'&&boxes[i+1])boxes[i+1].focus()});
+  b.addEventListener('paste',e=>{const t=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6);if(!t)return;e.preventDefault();
+    t.split('').forEach((c,k)=>boxes[k].value=c);boxes[Math.min(t.length,5)].focus();if(t.length===6)$('pCode').requestSubmit()})});
+
+$('pCode').addEventListener('submit',async e=>{
+  e.preventDefault();clear('cErr','cOk');const code=codeVal();
+  if(code.length<6)return msg('cErr','Enter all 6 digits.');
+  busy(e.target,true);
+  try{await api('/api/verify',{challengeId,code});location.replace('/game')}
+  catch(er){msg('cErr',er.message);resetCode();boxes[0].focus();if(er.restart)setTimeout(()=>{show('pLogin');msg('lErr',er.message)},1200)}
+  finally{busy(e.target,false)}});
+
+function startCool(s){clearInterval(cool);const b=$('resend');b.disabled=true;
+  const tick=()=>{if(s<=0){clearInterval(cool);b.disabled=false;b.textContent='Send a new code'}else b.textContent=`Send a new code (${s--}s)`};
+  tick();cool=setInterval(tick,1000)}
+$('resend').addEventListener('click',async()=>{
+  clear('cErr','cOk');
+  try{await api('/api/resend',{challengeId});msg('cOk','New code sent. The old one no longer works.');resetCode();boxes[0].focus();startCool(30)}
+  catch(er){msg('cErr',er.message);if(er.restart)setTimeout(()=>show('pLogin'),1200)}});
+</script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chart Rush</title>
+<meta name="claude:search" content="A fast maths quiz game about data handling. Read bar graphs, pictographs, line graphs and pie charts, work out probability from a bag of balls, and find mean, median, mode and range. Three difficulty levels, a countdown timer with speed bonus, streak multiplier, three lives and 50/50 and skip power-ups. Bright teal and sunny yellow arcade look, like a school maths quiz show.">
+<style>
+:root{--bg:#fff4d6;--board:#12343b;--card:#ffffff;--ink:#12343b;--soft:#5c7479;--line:#d9e6e4;--coral:#ff5a4e;--mint:#14a870;--sky:#2f80ed;--sun:#ffc43d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1d21;--board:#163e46;--card:#1b2f34;--ink:#eaf6f4;--soft:#9bb8bc;--line:#2d4a50;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1d21;--board:#163e46;--card:#1b2f34;--ink:#eaf6f4;--soft:#9bb8bc;--line:#2d4a50;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Trebuchet MS",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+h1,h2,h3{margin:0;line-height:1.1;font-family:"Arial Rounded MT Bold","Trebuchet MS",sans-serif}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.wrap{max-width:980px;margin:auto;padding:16px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.top h1{font-size:clamp(28px,6vw,42px)}.top h1 span{color:var(--coral)}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--board);color:#fff;border-radius:12px;padding:5px 12px;font-weight:700;white-space:nowrap}
+.chip small{opacity:.7;margin-right:6px}
+.board{background:var(--board);border-radius:24px;padding:clamp(12px,2.5vw,22px);box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.card{background:var(--card);border-radius:18px;padding:clamp(14px,3vw,26px)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:8px 0 16px}
+.opt{border:3px solid var(--line);background:transparent;border-radius:14px;padding:10px 12px;text-align:left;min-height:44px}
+.opt b{display:block}.opt span{font-size:13px;color:var(--soft)}
+.opt[aria-pressed=true]{border-color:var(--coral);background:rgba(255,90,78,.12)}
+.go{background:var(--coral);color:#fff;border:0;border-radius:14px;padding:12px 26px;font-weight:700;font-size:18px;box-shadow:0 5px 0 #c4372d;min-height:46px}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #c4372d}
+.lbl{font-weight:700;margin-top:6px}.muted{color:var(--soft);font-size:14px}
+.game,.end{display:none}.game.on,.end.on{display:block}
+.timer{height:12px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden;margin-bottom:12px}
+.timer i{display:block;height:100%;width:100%;background:var(--sun);transition:width .1s linear}
+.timer.low i{background:var(--coral)}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+@media(max-width:720px){.grid{grid-template-columns:minmax(0,1fr)}}
+.tag{display:inline-block;background:var(--sun);color:#12343b;font-weight:700;font-size:13px;border-radius:99px;padding:2px 12px;margin-bottom:8px}
+.q{font-size:clamp(18px,2.6vw,24px);font-weight:700;margin:0 0 12px}
+.vis{border:2px dashed var(--line);border-radius:14px;padding:10px;overflow-x:auto;text-align:center}
+.vis svg{max-width:100%;height:auto}
+.choices{display:grid;gap:10px;align-content:start}
+.ch{display:flex;align-items:center;gap:12px;border:3px solid var(--line);background:var(--card);border-radius:14px;padding:10px 14px;font-weight:700;font-size:20px;text-align:left;min-height:54px}
+.ch i{font-style:normal;flex:none;width:28px;height:28px;border-radius:8px;background:var(--line);display:grid;place-items:center;font-size:14px}
+.ch:hover:not(:disabled){border-color:var(--sky)}
+.ch.ok{border-color:var(--mint);background:rgba(20,168,112,.18)}
+.ch.no{border-color:var(--coral);background:rgba(255,90,78,.16)}
+.ch.out{opacity:.25}
+.ch:disabled{cursor:default}
+.pw{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.pw button{border:2px solid var(--line);background:transparent;border-radius:12px;padding:6px 12px;font-weight:700;min-height:40px}
+.pw button:disabled{opacity:.35}
+.fb{display:none;border-radius:14px;padding:12px 14px;margin-top:6px}
+.fb.on{display:block}.fb.good{background:rgba(20,168,112,.18)}.fb.bad{background:rgba(255,90,78,.16)}
+.fb h3{font-size:20px;margin-bottom:4px}.fb p{margin:0 0 10px}
+.picto{font-size:26px;line-height:1.8;text-align:left}
+.picto div{display:flex;gap:10px;align-items:center}.picto b{width:90px;flex:none;font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:8px;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px}
+.bigs{font-size:56px;font-family:"Arial Rounded MT Bold",sans-serif;color:var(--coral)}
+.tops{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0 16px}
+.tp{border:2px solid var(--line);border-radius:12px;padding:8px 12px}.tp b{display:block}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>Chart <span>Rush</span></h1>
+  <div class="hud" aria-live="polite">
+    <div class="chip"><small>Round</small><b id="hR">–</b></div>
+    <div class="chip"><small>Score</small><b id="hS">0</b></div>
+    <div class="chip"><small>Streak</small><b id="hK">0</b></div>
+    <div class="chip" id="hL" aria-label="Lives">♥♥♥</div>
+  </div>
+</header>
+<div class="board">
+  <section class="card" id="start">
+    <h2 style="font-size:clamp(26px,4.5vw,40px)">Read it. Solve it. Beat the clock.</h2>
+    <p class="muted">Ten rounds. Three lives. Faster answers earn more points, and every correct answer in a row builds your streak bonus. Use each power-up once.</p>
+    <div class="lbl">Topic</div>
+    <div class="opts" id="pTopic">
+      <button class="opt" data-v="mix" aria-pressed="true"><b>Mixed</b><span>Everything</span></button>
+      <button class="opt" data-v="graphs" aria-pressed="false"><b>Graphs</b><span>Bar, picto, line, pie</span></button>
+      <button class="opt" data-v="chance" aria-pressed="false"><b>Chance</b><span>Probability</span></button>
+      <button class="opt" data-v="stats" aria-pressed="false"><b>Averages</b><span>Mean, median, mode</span></button>
+    </div>
+    <div class="lbl">Level</div>
+    <div class="opts" id="pLevel">
+      <button class="opt" data-v="0" aria-pressed="true"><b>Rookie</b><span>Small numbers, 20 s</span></button>
+      <button class="opt" data-v="1" aria-pressed="false"><b>Pro</b><span>Bigger numbers, 16 s</span></button>
+      <button class="opt" data-v="2" aria-pressed="false"><b>Legend</b><span>Tricky questions, 13 s</span></button>
+    </div>
+    <button class="go" id="goBtn">Start game</button>
+    <p class="muted" id="best"></p>
+    <p class="muted"><b>Owner of this game: Rajpreet Singh</b></p>
+  </section>
+
+  <section class="game" id="game">
+    <div class="timer" id="tm"><i id="tmi"></i></div>
+    <div class="grid">
+      <div class="card"><span class="tag" id="qTag"></span><p class="q" id="qText"></p><div class="vis" id="qVis"></div></div>
+      <div class="card">
+        <div class="choices" id="qCh"></div>
+        <div class="pw"><button id="pwF">50/50</button><button id="pwS">Skip</button><button id="menuBtn">Quit</button></div>
+        <div class="fb" id="fb"><h3 id="fbH"></h3><p id="fbP"></p><button class="go" id="nextBtn">Next</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card end" id="end" style="text-align:center">
+    <h2 id="eH"></h2><div class="bigs" id="eS">0</div><p id="eP" class="muted"></p>
+    <div class="tops" id="eT" style="text-align:left"></div>
+    <button class="go" id="againBtn">Play again</button>
+    <button class="go" id="homeBtn" style="background:var(--board);box-shadow:0 5px 0 rgba(0,0,0,.35)">Change settings</button>
+  </section>
+</div>
+</div>
+<p class="muted" style="text-align:center;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px))">Chart Rush · Owner: Rajpreet Singh</p>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const COL=['#2f80ed','#ff5a4e','#14a870','#ffc43d','#8b5cf6','#ff8fab'];
+const S={topic:'mix',level:0};
+let G=null,L=0,timerId=null;
+
+function nums(ans,spread){const s=new Set([ans]);let g=0;while(s.size<4&&g++<300){const v=ans+rnd(-spread,spread);if(v>=0)s.add(v)}let k=1;while(s.size<4)s.add(ans+spread+k++);return shuffle([...s]).map(String)}
+const SETS=[
+ {what:'Favourite fruit',n:['Apple','Mango','Grape','Pear','Plum']},
+ {what:'Pets owned',n:['Dogs','Cats','Fish','Birds','Rabbits']},
+ {what:'Sport played',n:['Cricket','Football','Tennis','Hockey','Chess']},
+ {what:'Lunch choice',n:['Rice','Pasta','Wrap','Salad','Soup']}];
+const axisMax=(m,st)=>Math.ceil(m/st/ (m/st>8?2:1))*st*(m/st>8?2:1);
+
+function barSVG(names,vals,step){
+  const mx=Math.max(...vals),top=Math.ceil(mx/step)*step,W=340,H=210,l=36,b=28,t=10,bw=(W-l-10)/names.length;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar graph">`;
+  const lines=top/step;const lstep=lines>8?2:1;
+  for(let i=0;i<=lines;i+=lstep){const y=H-b-(H-b-t)*i/lines;s+=`<line x1="${l}" x2="${W-5}" y1="${y}" y2="${y}" stroke="#9bb8bc" stroke-opacity=".5"/><text x="${l-5}" y="${y+4}" text-anchor="end" font-size="11" fill="currentColor">${i*step}</text>`}
+  vals.forEach((v,i)=>{const h=(H-b-t)*v/top,x=l+i*bw+bw*.15;s+=`<rect x="${x}" y="${H-b-h}" width="${bw*.7}" height="${h}" rx="4" fill="${COL[i]}"/><text x="${x+bw*.35}" y="${H-10}" text-anchor="middle" font-size="11" fill="currentColor">${names[i]}</text>`});
+  return s+'</svg>'}
+
+function lineSVG(days,vals){
+  const W=340,H=210,l=36,b=28,t=10,lo=Math.floor(Math.min(...vals)/5)*5-5,hi=Math.ceil(Math.max(...vals)/5)*5+5;
+  const X=i=>l+(W-l-14)*i/(days.length-1),Y=v=>H-b-(H-b-t)*(v-lo)/(hi-lo);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Line graph">`;
+  for(let v=lo;v<=hi;v+=5)s+=`<line x1="${l}" x2="${W-6}" y1="${Y(v)}" y2="${Y(v)}" stroke="#9bb8bc" stroke-opacity=".5"/><text x="${l-5}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor">${v}</text>`;
+  s+=`<polyline fill="none" stroke="#ff5a4e" stroke-width="3" points="${vals.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`;
+  vals.forEach((v,i)=>s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="#ff5a4e"/><text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="11" fill="currentColor">${days[i]}</text>`);
+  return s+'</svg>'}
+
+function pieSVG(parts){
+  let a=-Math.PI/2,s='<svg viewBox="0 0 200 200" width="220" role="img" aria-label="Pie chart">';
+  parts.forEach((p,i)=>{const a2=a+p/100*2*Math.PI,x1=100+90*Math.cos(a),y1=100+90*Math.sin(a),x2=100+90*Math.cos(a2),y2=100+90*Math.sin(a2);
+    s+=`<path d="M100 100 L${x1} ${y1} A90 90 0 ${p>50?1:0} 1 ${x2} ${y2} Z" fill="${COL[i]}" stroke="#fff" stroke-width="2"/>`;
+    const m=(a+a2)/2;s+=`<text x="${100+58*Math.cos(m)}" y="${100+58*Math.sin(m)+4}" text-anchor="middle" font-size="13" font-weight="700" fill="#12343b">${p}%</text>`;a=a2});
+  return s+'</svg>'}
+const legend=n=>`<div class="legend">${n.map((x,i)=>`<span><i style="background:${COL[i]}"></i>${x}</span>`).join('')}</div>`;
+
+const MAKERS={
+bar(){
+  const set=pick(SETS),n=L?5:4,names=set.n.slice(0,n),step=[2,5,10][L],vals=names.map(()=>rnd(2,9)*step);
+  const k=pick(L?['max','val','diff','total']:['max','val','diff']),i=rnd(0,n-1);let j=(i+rnd(1,n-1))%n,text,ans,why;
+  if(k==='max'){const m=Math.max(...vals);if(vals.filter(v=>v===m).length>1)return MAKERS.bar();text=`Which ${set.what.toLowerCase()} got the most votes?`;ans=names[vals.indexOf(m)];why=`${ans} has the tallest bar, at ${m}.`;
+    return{tag:'Bar graph',text,vis:barSVG(names,vals,step),ans,choices:shuffle(names.slice(0,4).includes(ans)?names.slice(0,4):[...names.slice(0,3),ans]),why}}
+  if(k==='val'){text=`How many votes did ${names[i]} get?`;ans=vals[i];why=`The top of the ${names[i]} bar lines up with ${ans}.`}
+  else if(k==='diff'){text=`How many more votes did the bigger of ${names[i]} and ${names[j]} get than the smaller?`;ans=Math.abs(vals[i]-vals[j]);why=`${Math.max(vals[i],vals[j])} − ${Math.min(vals[i],vals[j])} = ${ans}.`;if(!ans)return MAKERS.bar()}
+  else{text='How many votes were cast altogether?';ans=vals.reduce((a,b)=>a+b);why=`${vals.join(' + ')} = ${ans}.`}
+  return{tag:'Bar graph',text,vis:barSVG(names,vals,step),ans:String(ans),choices:nums(ans,step*2),why}},
+picto(){
+  const set=pick(SETS),per=[2,5,10][L],icon=pick(['🍎','⭐','🏀','🎈']),n=4,names=set.n.slice(0,n),c=names.map(()=>rnd(1,6));
+  const vis=`<div class="picto">${names.map((x,i)=>`<div><b>${x}</b><span>${icon.repeat(c[i])}</span></div>`).join('')}</div><p class="muted">Key: ${icon} = ${per}</p>`;
+  const i=rnd(0,n-1),tot=L===2||Math.random()<.4;let text,ans,why;
+  if(tot){text=`How many in total?`;ans=c.reduce((a,b)=>a+b)*per;why=`${c.reduce((a,b)=>a+b)} symbols × ${per} = ${ans}.`}
+  else{text=`How many does ${names[i]} stand for?`;ans=c[i]*per;why=`${c[i]} symbols × ${per} = ${ans}.`}
+  return{tag:'Pictograph',text,vis,ans:String(ans),choices:nums(ans,per*2),why}},
+line(){
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat'],v=[rnd(12,24)];for(let i=1;i<6;i++)v.push(Math.max(5,v[i-1]+rnd(-5,5)*(L?1:1)));
+  const mx=Math.max(...v);if(v.filter(x=>x===mx).length>1)return MAKERS.line();
+  const vis=lineSVG(days,v)+'<p class="muted">Temperature in °C</p>';
+  if(Math.random()<.5){const ans=days[v.indexOf(mx)];return{tag:'Line graph',text:'On which day was it hottest?',vis,ans,choices:shuffle(days.includes(ans)?[ans,...shuffle(days.filter(d=>d!==ans)).slice(0,3)]:days.slice(0,4)),why:`The highest point is ${mx}°C on ${ans}.`}}
+  const a=rnd(0,2),b=rnd(3,5),ans=v[b]-v[a],abs=Math.abs(ans);if(!abs)return MAKERS.line();
+  return{tag:'Line graph',text:`By how many degrees did the temperature ${ans>0?'rise':'fall'} from ${days[a]} to ${days[b]}?`,vis,ans:String(abs),choices:nums(abs,4),why:`${v[a]}°C to ${v[b]}°C is a ${ans>0?'rise':'fall'} of ${abs}.`}},
+pie(){
+  const names=pick(SETS).n.slice(0,4),unit=L===0?10:5;let p;
+  do{p=[0,0,0,0];for(let k=0;k<100/unit;k++)p[rnd(0,3)]+=unit}while(p.some(x=>x<10));
+  const N=pick(L===0?[20,40,50]:L===1?[40,60,80]:[120,160,200,240]),i=rnd(0,3),ans=N*p[i]/100;
+  return{tag:'Pie chart',text:`${N} people were surveyed. How many chose ${names[i]}?`,vis:pieSVG(p)+legend(names),ans:String(ans),choices:nums(ans,Math.max(2,Math.round(N/10))),why:`${p[i]}% of ${N} = ${N} × ${p[i]}/100 = ${ans}.`}},
+chance(){
+  const cols=[['red','#ff5a4e'],['blue','#2f80ed'],['green','#14a870'],['yellow','#ffc43d']],k=L?4:3,cnt=cols.slice(0,k).map(()=>rnd(1,L?7:5)),t=cnt.reduce((a,b)=>a+b);
+  let balls='<svg viewBox="0 0 300 120" width="300" role="img" aria-label="Bag of balls">';
+  let all=[];cnt.forEach((c,i)=>{for(let x=0;x<c;x++)all.push(i)});all=shuffle(all);
+  all.forEach((c,x)=>balls+=`<circle cx="${22+(x%10)*27}" cy="${24+Math.floor(x/10)*28}" r="11" fill="${cols[c][1]}" stroke="#12343b" stroke-opacity=".3"/>`);balls+='</svg>';
+  const i=rnd(0,k-1);let r=cnt[i],text=`One ball is picked without looking. What is the probability it is ${cols[i][0]}?`;
+  if(L===2&&Math.random()<.6){const j=(i+1)%k;r=cnt[i]+cnt[j];text=`What is the probability the ball is ${cols[i][0]} or ${cols[j][0]}?`}
+  else if(L>=1&&Math.random()<.4){r=t-cnt[i];text=`What is the probability the ball is NOT ${cols[i][0]}?`}
+  const g=gcd(r,t),f=(a,b)=>{const d=gcd(a,b);return `${a/d}/${b/d}`},ans=f(r,t),set=new Set([ans]);
+  [f(t-r,t),f(r,t+1),f(r+1,t),f(Math.min(r,t-r)||1,t-1||1),f(r,Math.max(r+1,t-2))].forEach(x=>{if(set.size<4&&!x.includes('NaN')&&!x.startsWith('0'))set.add(x)});
+  let z=2;while(set.size<4){set.add(f(Math.min(r+z,t+z),t+z+1));z++}
+  return{tag:'Probability',text,vis:balls+`<p class="muted">${cols.slice(0,k).map((c,i)=>cnt[i]+' '+c[0]).join(', ')}</p>`,ans,choices:shuffle([...set].slice(0,4).includes(ans)?[...set].slice(0,4):[ans,...[...set].filter(x=>x!==ans).slice(0,3)]),why:`${r} favourable out of ${t} balls = ${r}/${t}${g>1?' = '+ans:''}.`}},
+stats(){
+  const n=L===2?7:5,type=pick(L===0?['mode','range']:L===1?['median','mean','range']:['median','mean','mode','range']);
+  let d=Array.from({length:n},()=>rnd(2,L?20:12));
+  if(type==='mean'){const s=d.reduce((a,b)=>a+b);d[n-1]+= (n-s%n)%n}
+  if(type==='mode'){d[1]=d[0];d[2]=d[0]}
+  const sorted=[...d].sort((a,b)=>a-b);let ans,why;
+  if(type==='mode'){ans=d[0];if(d.filter(x=>x===ans).length<3||new Set(d.map(x=>d.filter(y=>y===x).length)).size&&Math.max(...d.map(x=>d.filter(y=>y===x).length))>d.filter(y=>y===ans).length)return MAKERS.stats();why=`${ans} appears most often.`}
+  if(type==='range'){ans=sorted[n-1]-sorted[0];why=`Largest − smallest = ${sorted[n-1]} − ${sorted[0]} = ${ans}.`}
+  if(type==='median'){ans=sorted[(n-1)/2];why=`In order: ${sorted.join(', ')}. The middle value is ${ans}.`}
+  if(type==='mean'){const s=d.reduce((a,b)=>a+b);ans=s/n;why=`Total ${s} ÷ ${n} numbers = ${ans}.`}
+  return{tag:'Averages',text:`Find the ${type} of this data set.`,vis:`<div style="font-size:26px;font-weight:700;letter-spacing:2px">${d.join(', ')}</div>`,ans:String(ans),choices:nums(ans,type==='mode'?3:5),why}}
+};
+const TOPICS={mix:['bar','picto','line','pie','chance','stats'],graphs:['bar','picto','line','pie'],chance:['chance'],stats:['stats']};
+const GROUP={bar:'Bar graphs',picto:'Pictographs',line:'Line graphs',pie:'Pie charts',chance:'Probability',stats:'Averages'};
+const TIME=[20,16,13];
+
+function hud(){$('hR').textContent=G?Math.min(G.round,10)+'/10':'–';$('hS').textContent=G?G.score:0;$('hK').textContent=G?G.streak:0;$('hL').textContent=G?'♥'.repeat(Math.max(G.lives,0))+'♡'.repeat(3-Math.max(G.lives,0)):'♥♥♥'}
+const bk=()=>`cr-best-${S.topic}-${S.level}`;
+function best(){try{return +localStorage.getItem(bk())||0}catch(e){return 0}}
+function showBest(){const b=best();$('best').textContent=b?`Your best here: ${b}`:'No best score yet for this setting.'}
+function view(id){for(const x of['start','game','end'])$(x).classList.toggle('on',x===id);$('start').style.display=id==='start'?'block':'none'}
+function start(){L=+S.level;G={round:1,score:0,streak:0,lives:3,right:0,stats:{},f:true,s:true,last:''};view('game');next()}
+function next(){
+  const pool=TOPICS[S.topic];let t;do t=pick(pool);while(pool.length>1&&t===G.last);G.last=t;
+  let q;for(let k=0;k<30;k++){try{q=MAKERS[t]();if(q&&q.choices&&q.choices.length===4&&q.choices.includes(q.ans))break}catch(e){}q=null}
+  if(!q)return next();
+  G.q=q;G.t=t;G.done=false;
+  $('qTag').textContent=`Round ${G.round} · ${q.tag}`;$('qText').textContent=q.text;$('qVis').innerHTML=q.vis;
+  $('qCh').innerHTML=q.choices.map((c,i)=>`<button class="ch" data-v="${c}"><i>${i+1}</i>${c}</button>`).join('');
+  $('fb').className='fb';$('pwF').disabled=!G.f;$('pwS').disabled=!G.s;
+  G.total=TIME[L];G.left=G.total;clearInterval(timerId);tick();
+  timerId=setInterval(()=>{G.left=Math.max(0,G.left-.1);tick();if(G.left<=0){clearInterval(timerId);finishQ(null)}},100);
+  hud();
+}
+function tick(){$('tmi').style.width=(G.left/G.total*100)+'%';$('tm').classList.toggle('low',G.left<5)}
+function finishQ(btn){
+  if(G.done)return;G.done=true;clearInterval(timerId);
+  const ok=btn&&btn.dataset.v===G.q.ans;
+  for(const b of $('qCh').children){b.disabled=true;if(b.dataset.v===G.q.ans)b.classList.add('ok')}
+  if(btn&&!ok)btn.classList.add('no');
+  const st=G.stats[G.t]||(G.stats[G.t]={r:0,n:0});st.n++;
+  if(ok){G.streak++;G.right++;st.r++;const sp=Math.round(G.left/G.total*10),pts=10+sp+Math.min(G.streak-1,5)*3;G.score+=pts;$('fbH').textContent=`Correct! +${pts}`+(G.streak>1?` · streak ${G.streak}`:'')}
+  else{G.streak=0;G.lives--;$('fbH').textContent=btn?`Not quite. The answer is ${G.q.ans}.`:`Time’s up! The answer is ${G.q.ans}.`}
+  $('fbP').textContent=G.q.why;$('fb').className='fb on '+(ok?'good':'bad');
+  $('nextBtn').textContent=(G.lives<=0||G.round>=10)?'See results':'Next';
+  hud();$('nextBtn').focus({preventScroll:true});
+}
+function advance(){if(G.lives<=0||G.round>=10)return end();G.round++;next()}
+function end(){
+  const b=best(),nb=G.score>b;if(nb)try{localStorage.setItem(bk(),G.score)}catch(e){}
+  $('eH').textContent=G.lives<=0?'Out of lives!':G.right===G.round?'Flawless run!':'Game complete';
+  $('eS').textContent=G.score;
+  $('eP').textContent=`${G.right} right out of ${G.round}.`+(nb?' New best score!':b?` Best: ${b}.`:'');
+  $('eT').innerHTML=Object.entries(G.stats).map(([k,v])=>`<div class="tp"><b>${GROUP[k]}</b>${v.r} of ${v.n} right${v.r<v.n?' · practise':''}</div>`).join('');
+  view('end');hud();
+}
+function picker(id,key){$(id).addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;S[key]=b.dataset.v;for(const x of $(id).children)x.setAttribute('aria-pressed',x===b);showBest()})}
+picker('pTopic','topic');picker('pLevel','level');
+$('goBtn').onclick=start;$('againBtn').onclick=start;
+$('homeBtn').onclick=()=>{G=null;hud();showBest();view('start')};
+$('menuBtn').onclick=()=>{clearInterval(timerId);G=null;hud();showBest();view('start')};
+$('qCh').addEventListener('click',e=>{const b=e.target.closest('.ch');if(b&&!G.done)finishQ(b)});
+$('nextBtn').onclick=advance;
+$('pwF').onclick=()=>{if(G.done||!G.f)return;G.f=false;$('pwF').disabled=true;const w=shuffle([...$('qCh').children].filter(b=>b.dataset.v!==G.q.ans)).slice(0,2);w.forEach(b=>{b.disabled=true;b.classList.add('out')})};
+$('pwS').onclick=()=>{if(G.done||!G.s)return;G.s=false;clearInterval(timerId);if(G.round>=10)return end();G.round++;next()};
+document.addEventListener('keydown',e=>{
+  if(!G||!$('game').classList.contains('on'))return;
+  if(!G.done&&/^[1-4]$/.test(e.key)){const b=$('qCh').children[+e.key-1];if(b&&!b.disabled)finishQ(b)}
+  else if(G.done&&e.key==='Enter'&&document.activeElement!==$('nextBtn')){e.preventDefault();advance()}
+});
+hud();showBest();
+})();
+</script>
+<script>
+(()=>{const h=document.querySelector('.hud');if(!h)return;const b=document.createElement('button');b.className='chip';b.style.cssText='border:0;cursor:pointer';b.textContent='Sign out';
+b.onclick=async()=>{try{await fetch('/api/logout',{method:'POST'})}catch(e){}location.replace('/')};h.appendChild(b)})();
+</script>
+</body>
+</html>
